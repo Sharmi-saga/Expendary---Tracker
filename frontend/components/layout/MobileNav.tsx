@@ -79,18 +79,25 @@ export default function MobileNav() {
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#102440] text-white border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-md">
-        <BrandLogo variant="light" className="h-7 w-auto" />
+      <header className="lg:hidden sticky top-0 z-30 bg-[#102440] text-white border-b border-slate-800 px-4 py-3 grid grid-cols-[2.5rem_1fr_2.5rem] items-center shadow-md">
+        <button
+          type="button"
+          onClick={() => setIsDrawerOpen(true)}
+          aria-label="Open menu"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <div className="flex justify-center">
+          <BrandLogo variant="light" className="h-7 w-auto" />
+        </div>
         <Link
           href="/settings"
           aria-label={`Profile${user?.name ? `: ${user.name}` : ''}`}
-          className="flex items-center gap-2 rounded-xl px-2 py-1 hover:bg-white/10 transition"
+          className="flex h-10 w-10 items-center justify-center justify-self-end rounded-full hover:bg-white/10 transition"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-400 bg-blue-900 text-xs font-bold text-blue-100">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#FF783D] bg-[#FF783D]/20 text-xs font-bold text-white">
             {initials}
-          </span>
-          <span className="max-w-28 truncate text-xs font-semibold text-white">
-            {user?.name || 'Profile'}
           </span>
         </Link>
       </header>
@@ -229,18 +236,6 @@ export default function MobileNav() {
             </Link>
           );
         })}
-
-        {/* Menu Toggle for More & Logout */}
-        <button
-          type="button"
-          onClick={() => setIsDrawerOpen(true)}
-          className="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold text-slate-500 hover:text-slate-800 transition-all"
-        >
-          <div className="p-1.5 rounded-xl bg-slate-100 text-slate-600">
-            <Menu className="w-5 h-5" />
-          </div>
-          <span className="mt-0.5">More</span>
-        </button>
       </nav>
     </>
   );

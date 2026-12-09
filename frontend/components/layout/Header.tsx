@@ -147,6 +147,17 @@ export default function Header({ title, subtitle, rightAction, showDatePicker = 
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => handleMenuAction('logout')}
+          title="Logout"
+          aria-label="Logout"
+          className="hidden md:flex items-center gap-2 h-10 px-3.5 rounded-xl bg-rose-50 text-rose-600 text-sm font-bold hover:bg-rose-100 transition shadow-sm"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="hidden xl:inline">Logout</span>
+        </button>
       </div>
     </div>
   );

@@ -10,7 +10,6 @@ import {
   BarChart3,
   Sliders,
   Settings,
-  LogOut,
   PlusCircle,
   Building2,
   User as UserIcon,
@@ -19,7 +18,6 @@ import {
   ChevronRight,
   CalendarDays,
 } from 'lucide-react';
-import { useAuth } from '../../lib/auth-context';
 import api from '../../lib/api';
 import { Account } from '../../types';
 import BrandLogo from '../ui/BrandLogo';
@@ -31,7 +29,6 @@ interface SidebarProps {
 export default function Sidebar({ onAddAccount }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
   const [accounts, setAccounts] = useState<Account[]>([]);
 
   useEffect(() => {
@@ -71,7 +68,7 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
   };
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 bg-[#102440] border-r border-[#1E293B] text-slate-200 min-h-screen p-4 select-none shrink-0 transition-colors">
+    <aside className="hidden lg:flex flex-col w-64 bg-[#102440] border-r border-[#1E293B] text-slate-200 sticky top-0 self-start h-screen overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-4 select-none shrink-0 transition-colors">
       {/* Brand */}
       <div className="px-2 py-3 mb-6 border-b border-white/10 pb-5">
         <BrandLogo variant="light" className="h-10 w-auto" />
@@ -155,33 +152,6 @@ export default function Sidebar({ onAddAccount }: SidebarProps) {
           </button>
         </div>
       </div>
-
-      {/* General Section */}
-      {/* <div className="pt-4 border-t border-slate-800/80 space-y-1">
-        <div className="px-3 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            GENERAL
-          </span>
-        </div>
-        <Link
-          href="/settings"
-          className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-            pathname === '/settings'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-950/80 ring-1 ring-blue-400/40'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800/70 font-medium'
-          }`}
-        >
-          <Settings className="w-5 h-5 text-slate-400" />
-          <span>Settings</span>
-        </Link>
-        <button
-          onClick={logout}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-rose-400 hover:bg-rose-950/40 hover:text-rose-300 transition-all text-left"
-        >
-          <LogOut className="w-5 h-5 text-rose-400" />
-          <span>Logout</span>
-        </button>
-      </div> */}
     </aside>
   );
 }

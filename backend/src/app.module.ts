@@ -22,12 +22,13 @@ import { AuditModule } from './audit/audit.module';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        uri: config.get<string>(
-          'MONGODB_URI',
-          'mongodb+srv://geerthiganeonlabz_db_user:yXX3tzxDYEaRur4i@cluster0.lgp9ckv.mongodb.net/?appName=Cluster0',
-        ),
-      }),
+      useFactory: (config: ConfigService) => {
+        const uri = config.get<string>('MONGODB_URI');
+        if (!uri) {
+          throw new Error('MONGODB_URI is not set. Add it to backend/.env (see .env.example).');
+        }
+        return { uri };
+      },
     }),
     AuthModule,
     UsersModule,

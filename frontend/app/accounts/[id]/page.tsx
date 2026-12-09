@@ -12,6 +12,7 @@ import {
   PlusCircle,
   MinusCircle,
   Pencil,
+  Trash2,
   ArrowUpRight,
   ArrowDownRight,
   ArrowLeftRight,
@@ -30,6 +31,7 @@ import AchievementRing from '../../../components/ui/AchievementRing';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import AddTransactionModal from '../../../components/modals/AddTransactionModal';
 import AddAccountModal from '../../../components/modals/AddAccountModal';
+import ConfirmDialog from '../../../components/modals/ConfirmDialog';
 import MonthYearPicker from '../../../components/ui/MonthYearPicker';
 import api from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
@@ -56,6 +58,20 @@ export default function AccountDetailsPage() {
     utilization: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    try {
+      await api.delete(`/accounts/${accountId}`);
+      router.push('/account-settings');
+    } catch (err) {
+      console.error('Failed to delete account', err);
+      setDeleteLoading(false);
+      setIsDeleteOpen(false);
+    }
+  };
 
   // Modals
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
@@ -250,13 +266,22 @@ export default function AccountDetailsPage() {
                         </h2>
                         <p className="text-xs text-slate-400 mt-0.5">Account details and settings.</p>
                       </div>
-                      <button
-                        onClick={() => setIsEditAccountOpen(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>✎ Edit Account</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setIsEditAccountOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-blue-600 hover:bg-blue-50 transition shadow-sm"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit Account</span>
+                        </button>
+                        <button
+                          onClick={() => setIsDeleteOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-100 bg-rose-50 text-xs font-bold text-rose-600 hover:bg-rose-100 transition shadow-sm"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -523,6 +548,17 @@ export default function AccountDetailsPage() {
         onClose={() => setIsEditAccountOpen(false)}
         onSuccess={fetchAccountDetails}
         accountToEdit={account}
+      />
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={isDeleteOpen}
+        title="Delete Account?"
+        message={`Are you sure you want to delete "${account?.name}"? All related transactions under this account will also be removed.`}
+        confirmLabel="Delete Account"
+        onConfirm={handleDeleteAccount}
+        onCancel={() => setIsDeleteOpen(false)}
+        loading={deleteLoading}
       />
     </div>
   );

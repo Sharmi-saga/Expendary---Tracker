@@ -243,6 +243,26 @@ export default function AccountSettingsPage() {
                       {/* Bottom status & actions */}
                       <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs">
                         <StatusBadge status={acc.status} />
+                        <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          title="Edit account"
+                          onClick={() => {
+                            setAccountToEdit(acc);
+                            setIsModalOpen(true);
+                          }}
+                          className="w-8 h-8 rounded-xl flex items-center justify-center bg-white border border-[#DCE8F7] text-slate-600 hover:bg-slate-50 transition shadow-sm"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete account"
+                          onClick={() => setAccountToDelete(acc)}
+                          className="w-8 h-8 rounded-xl flex items-center justify-center bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 transition shadow-sm"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           onClick={() => router.push(`/accounts/${acc._id}`)}
                           className="font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 transition shadow-sm text-xs"
@@ -250,6 +270,7 @@ export default function AccountSettingsPage() {
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>↗ View Details</span>
                         </button>
+                        </div>
                       </div>
                     </div>
                   );
