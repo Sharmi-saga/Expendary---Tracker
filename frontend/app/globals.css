@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 16, 36, 64;
+  --background-rgb: 255, 250, 247;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background-color: #FFFFFF;
+  font-family: var(--font-poppins), Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #EEF3FA; }
+::-webkit-scrollbar-thumb { background: #B9CCE8; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #8AA7D2; }
