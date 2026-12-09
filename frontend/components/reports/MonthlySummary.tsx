@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useMemo, useState } from 'react';
 import {
@@ -32,6 +33,7 @@ const compact = (n: number) =>
   Math.abs(n) >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`;
 
 export default function MonthlySummary({ data, year }: { data: MonthlySummaryItem[]; year: number }) {
+  const cur = useCurrency();
   const [range, setRange] = useState<RangeKey>('all');
   const [view, setView] = useState<'cards' | 'table'>('cards');
 
@@ -108,7 +110,7 @@ export default function MonthlySummary({ data, year }: { data: MonthlySummaryIte
           <div key={t.label} className="relative overflow-hidden rounded-2xl p-4 text-black shadow-md" style={{ background: t.bg }}>
             <t.icon className="absolute right-3 top-3 w-10 h-10 opacity-15" />
             <p className="text-[11px] font-bold uppercase tracking-wider">{t.label}</p>
-            <p className="text-xl font-extrabold mt-1">LKR {fmt(t.value)}</p>
+            <p className="text-xl font-extrabold mt-1">{cur} {fmt(t.value)}</p>
           </div>
         ))}
       </div>
@@ -129,7 +131,7 @@ export default function MonthlySummary({ data, year }: { data: MonthlySummaryIte
               <CartesianGrid strokeDasharray="3 3" stroke="#DCE8F7" vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={compact} tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-              <Tooltip formatter={(v: any) => `LKR ${fmt(Number(v))}`} contentStyle={{ borderRadius: 12, border: '1px solid #DCE8F7' }} />
+              <Tooltip formatter={(v: any) => `${cur} ${fmt(Number(v))}`} contentStyle={{ borderRadius: 12, border: '1px solid #DCE8F7' }} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="Income" fill="#00B368" radius={[6, 6, 0, 0]} maxBarSize={22} />
               <Bar dataKey="Expenses" fill="#E8574A" radius={[6, 6, 0, 0]} maxBarSize={22} />
@@ -173,7 +175,7 @@ export default function MonthlySummary({ data, year }: { data: MonthlySummaryIte
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#DCE8F7]">
                   <span className="text-[11px] font-semibold text-slate-500">Net remaining</span>
                   <span className={`text-sm font-extrabold ${m.netRemaining < 0 ? 'text-rose-600' : 'text-[#102440]'}`}>
-                    LKR {fmt(m.netRemaining)}
+                    {cur} {fmt(m.netRemaining)}
                   </span>
                 </div>
                 {pct > 0 && (

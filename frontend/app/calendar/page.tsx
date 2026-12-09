@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
@@ -34,6 +35,7 @@ import { Transaction } from '../../types';
 type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
 
 export default function CalendarPage() {
+  const cur = useCurrency();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [viewMode, setViewMode] = useState<CalendarViewMode>('year');
 
@@ -631,7 +633,7 @@ export default function CalendarPage() {
                                         : 'text-rose-600'
                                     }`}
                                   >
-                                    {isInc ? '+' : isTrans ? '' : '-'}LKR{' '}
+                                    {isInc ? '+' : isTrans ? '' : '-'}{cur}{' '}
                                     {tx.amount.toLocaleString()}
                                   </span>
                                 </div>
@@ -821,7 +823,7 @@ export default function CalendarPage() {
                                       : 'text-rose-600'
                                   }`}
                                 >
-                                  {isInc ? '+' : isTrans ? '' : '-'}LKR {tx.amount.toLocaleString()}
+                                  {isInc ? '+' : isTrans ? '' : '-'}{cur} {tx.amount.toLocaleString()}
                                 </span>
 
                                 <div className="hidden sm:flex items-center gap-1">
@@ -925,12 +927,12 @@ export default function CalendarPage() {
                           <div className="space-y-0.5 text-[9px] sm:text-[10px]">
                             {cell.income > 0 && (
                               <div className="text-emerald-700 font-bold truncate">
-                                +LKR {(cell.income / 1000).toFixed(0)}k
+                                +{cur} {(cell.income / 1000).toFixed(0)}k
                               </div>
                             )}
                             {cell.expenses > 0 && (
                               <div className="text-rose-600 font-bold truncate">
-                                -LKR {(cell.expenses / 1000).toFixed(0)}k
+                                -{cur} {(cell.expenses / 1000).toFixed(0)}k
                               </div>
                             )}
                           </div>
@@ -980,13 +982,13 @@ export default function CalendarPage() {
                               <div className="flex justify-between items-center">
                                 <span className="text-slate-400 font-medium">Income:</span>
                                 <span className="font-extrabold text-emerald-600">
-                                  LKR {(m.income || 0).toLocaleString()}
+                                  {cur} {(m.income || 0).toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between items-center">
                                 <span className="text-slate-400 font-medium">Expenses:</span>
                                 <span className="font-extrabold text-rose-600">
-                                  LKR {(m.expenses || 0).toLocaleString()}
+                                  {cur} {(m.expenses || 0).toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between items-center pt-2 border-t border-slate-100 font-bold">
@@ -994,7 +996,7 @@ export default function CalendarPage() {
                                 <span
                                   className={isPositive ? 'text-blue-700' : 'text-rose-600'}
                                 >
-                                  {isPositive ? '+' : ''}LKR {net.toLocaleString()}
+                                  {isPositive ? '+' : ''}{cur} {net.toLocaleString()}
                                 </span>
                               </div>
                             </div>

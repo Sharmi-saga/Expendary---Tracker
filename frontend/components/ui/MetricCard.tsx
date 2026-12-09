@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useCurrency } from '../../lib/useCurrency';
 import { LucideIcon } from 'lucide-react';
 
 interface MetricCardProps {
@@ -26,16 +27,18 @@ const FILLS: Record<NonNullable<MetricCardProps['variant']>, string> = {
 export default function MetricCard({
   title,
   amount,
-  currency = 'LKR',
+  currency,
   subtitle,
   icon: Icon,
   variant = 'neutral',
   trend,
 }: MetricCardProps) {
+  const userCur = useCurrency();
+  const cur = currency || userCur;
   const formattedAmount =
     typeof amount === 'number'
-      ? `${currency} ${amount.toLocaleString()}`
-      : `${currency} ${amount}`;
+      ? `${cur} ${amount.toLocaleString()}`
+      : `${cur} ${amount}`;
 
   return (
     <div

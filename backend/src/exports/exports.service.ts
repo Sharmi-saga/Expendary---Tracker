@@ -11,139 +11,132 @@ export class ExportsService {
     private readonly transactionsService: TransactionsService,
   ) {}
 
-  async generatePdf(userId: string, query: { month?: string; accountId?: string; startDate?: string; endDate?: string }): Promise<Buffer> {
+  async generatePdf(
+    userId: string,
+    query: { month?: string; accountId?: string; startDate?: string; endDate?: string; label?: string; currency?: string },
+  ): Promise<Buffer> {
     const period = query.month || 'September 2026';
-    const summary = await this.reportsService.getSummary(userId, {
-      month: period,
-      accountId: query.accountId,
-      startDate: query.startDate,
-      endDate: query.endDate,
-    });
-    const breakdown = await this.reportsService.getExpenseBreakdown(userId, {
-      month: period,
-      accountId: query.accountId,
-      startDate: query.startDate,
-      endDate: query.endDate,
-    });
-    const accounts = await this.reportsService.getAccountSummary(userId, {
-      month: period,
-      startDate: query.startDate,
-      endDate: query.endDate,
-    });
+    const cur = (query.currency || 'LKR').toUpperCase().slice(0, 5);
+    const fmtD = (d?: string) => {
+      if (!d) return '';
+      const dt = new Date(d + 'T00:00:00');
+      return isNaN(dt.getTime()) ? d : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+    const periodLabel =
+      query.startDate && query.endDate
+        ? query.startDate === query.endDate
+          ? fmtD(query.startDate)
+          : `${fmtD(query.startDate)} - ${fmtD(query.endDate)}`
+        : query.label || period;
+
+    const range = { month: period, startDate: query.startDate, endDate: query.endDate };
+    const summary = await this.reportsService.getSummary(userId, { ...range, accountId: query.accountId });
+    const breakdown = await this.reportsService.getExpenseBreakdown(userId, { ...range, accountId: query.accountId });
+    const accounts = await this.reportsService.getAccountSummary(userId, range);
     const selectedYear = query.startDate ? new Date(query.startDate).getFullYear() : new Date().getFullYear();
     const monthly = await this.reportsService.getMonthlySummary(userId, String(selectedYear));
 
-    return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ margin: 40, size: 'A4' });
-      const buffers: Buffer[] = [];
+    const NAVY = '#102440';
+    const ORANGE = '#FF783D';
+    const MIST = '#EEF3FA';
+    const money = (n: number) => `${cur} ${Number(n || 0).toLocaleString()}`;
 
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ margin: 40, size: 'A4', bufferPages: true });
+      const buffers: Buffer[] = [];
       doc.on('data', (buffer) => buffers.push(buffer));
       doc.on('end', () => resolve(Buffer.concat(buffers)));
       doc.on('error', (err) => reject(err));
 
-      // Brand Header
-      doc.fillColor('#7C3AED').fontSize(22).text('Finance Tracker', 40, 40);
-      doc.fillColor('#6B7280').fontSize(10).text('Plan. Track. Grow.', 40, 68);
-      doc.fillColor('#111827').fontSize(14).text(`Financial Performance Report - ${period}`, 40, 90);
-      doc.moveDown(1.5);
-
-      // Motivational Quote
-      doc.fillColor('#4B5563').fontSize(10).font('Helvetica-Oblique').text('"Discipline today. A bigger tomorrow."', 40, 115);
+      // Header band
+      doc.rect(0, 0, 595, 110).fill(NAVY);
+      doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(24).text('Expendary', 40, 30);
+      doc.fillColor(ORANGE).font('Helvetica-Bold').fontSize(9).text('TRACK. PLAN. SAVE.', 40, 60, { characterSpacing: 2 });
+      doc.fillColor('#FFFFFF').font('Helvetica').fontSize(12).text('Financial Performance Report', 40, 80);
+      doc.fillColor('#CBD5E1').fontSize(10).text(periodLabel, 300, 82, { width: 255, align: 'right' });
+      doc.font('Helvetica-Oblique').fontSize(9).fillColor('#64748B')
+        .text('"Discipline today. A bigger tomorrow."', 40, 122);
       doc.font('Helvetica');
 
-      // Key Metrics Box
-      doc.rect(40, 135, 515, 70).fillAndStroke('#F5F3FF', '#DDD6FE');
-      doc.fillColor('#5B21B6').fontSize(11).text('SUMMARY METRICS', 55, 145);
-      
-      doc.fillColor('#374151').fontSize(10)
-        .text(`Total Income: LKR ${summary.totalIncome.toLocaleString()}`, 55, 165)
-        .text(`Total Expenses: LKR ${summary.totalExpenses.toLocaleString()}`, 200, 165)
-        .text(`Net Remaining: LKR ${summary.netRemaining.toLocaleString()}`, 360, 165);
+      // Summary metrics
+      doc.roundedRect(40, 145, 515, 76, 8).fillAndStroke(MIST, '#DCE8F7');
+      doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10).text('SUMMARY', 55, 155);
+      doc.font('Helvetica').fillColor('#334155').fontSize(10)
+        .text(`Total Income: ${money(summary.totalIncome)}`, 55, 175)
+        .text(`Total Expenses: ${money(summary.totalExpenses)}`, 215, 175)
+        .text(`Net Remaining: ${money(summary.netRemaining)}`, 380, 175)
+        .text(`Avg Spend / Day: ${money(summary.averageSpend)}`, 55, 196)
+        .text(`Monthly Target: ${money(summary.monthlyTarget)}`, 215, 196)
+        .text(`Target Achieved: ${summary.targetAchieved}%`, 380, 196);
 
-      doc.text(`Average Spend / Day: LKR ${summary.averageSpend.toLocaleString()}`, 55, 185)
-        .text(`Monthly Target: LKR ${summary.monthlyTarget.toLocaleString()}`, 200, 185)
-        .text(`Target Achieved: ${summary.targetAchieved}%`, 360, 185);
-
-      // Expense Breakdown by Category
-      let currentY = 225;
-      doc.fillColor('#1F2937').fontSize(13).text('Expense Breakdown by Category', 40, currentY);
-      currentY += 20;
-
-      // Table Header
-      doc.rect(40, currentY, 515, 20).fill('#EDE9FE');
-      doc.fillColor('#4C1D95').fontSize(9)
-        .text('Category', 50, currentY + 5)
-        .text('Transactions', 220, currentY + 5)
-        .text('Percentage', 340, currentY + 5)
-        .text('Amount (LKR)', 440, currentY + 5);
-      currentY += 20;
-
-      breakdown.breakdown.forEach((item) => {
-        doc.fillColor('#374151').fontSize(9)
-          .text(item.categoryName, 50, currentY + 4)
-          .text(String(item.count), 220, currentY + 4)
-          .text(`${item.percentage}%`, 340, currentY + 4)
-          .text(`LKR ${item.amount.toLocaleString()}`, 440, currentY + 4);
-        currentY += 18;
-      });
-
-      // Account Summary
-      currentY += 15;
-      doc.fillColor('#1F2937').fontSize(13).text('Account Performance Summary', 40, currentY);
-      currentY += 20;
-
-      doc.rect(40, currentY, 515, 20).fill('#EDE9FE');
-      doc.fillColor('#4C1D95').fontSize(9)
-        .text('Account Name', 50, currentY + 5)
-        .text('Type', 180, currentY + 5)
-        .text('Income', 270, currentY + 5)
-        .text('Expenses', 360, currentY + 5)
-        .text('Net Balance', 450, currentY + 5);
-      currentY += 20;
-
-      accounts.forEach((acc) => {
-        doc.fillColor('#374151').fontSize(9)
-          .text(acc.name, 50, currentY + 4)
-          .text(acc.type, 180, currentY + 4)
-          .text(`LKR ${acc.income.toLocaleString()}`, 270, currentY + 4)
-          .text(`LKR ${acc.expenses.toLocaleString()}`, 360, currentY + 4)
-          .text(`LKR ${acc.netRemaining.toLocaleString()}`, 450, currentY + 4);
-        currentY += 18;
-      });
-
-      // Monthly Summary
-      currentY += 15;
-      if (currentY > 680) {
-        doc.addPage();
-        currentY = 40;
-      }
-
-      doc.fillColor('#1F2937').fontSize(13).text(`${new Date().getFullYear()} Monthly Summary`, 40, currentY);
-      currentY += 20;
-
-      doc.rect(40, currentY, 515, 20).fill('#EDE9FE');
-      doc.fillColor('#4C1D95').fontSize(9)
-        .text('Month', 50, currentY + 5)
-        .text('Income (LKR)', 160, currentY + 5)
-        .text('Expenses (LKR)', 260, currentY + 5)
-        .text('Net Remaining', 360, currentY + 5)
-        .text('Budget Used', 460, currentY + 5);
-      currentY += 20;
-
-      monthly.forEach((m) => {
-        if (currentY > 760) {
+      let y = 245;
+      const ensure = (h: number) => {
+        if (y + h > 790) {
           doc.addPage();
-          currentY = 40;
+          y = 40;
         }
-        doc.fillColor('#374151').fontSize(8.5)
-          .text(m.month, 50, currentY + 4)
-          .text(m.income.toLocaleString(), 160, currentY + 4)
-          .text(m.expenses.toLocaleString(), 260, currentY + 4)
-          .text(m.netRemaining.toLocaleString(), 360, currentY + 4)
-          .text(m.budgetUsed, 460, currentY + 4);
-        currentY += 16;
-      });
+      };
+      const title = (t: string) => {
+        ensure(60);
+        doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(13).text(t, 40, y);
+        doc.font('Helvetica');
+        y += 22;
+      };
+      const header = (cols: Array<[string, number]>) => {
+        doc.rect(40, y, 515, 20).fill(NAVY);
+        doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(9);
+        cols.forEach(([t, x]) => doc.text(t, x, y + 6));
+        doc.font('Helvetica');
+        y += 20;
+      };
+      let zebra = false;
+      const row = (cells: Array<[string, number]>, h = 18) => {
+        ensure(h + 4);
+        if (zebra) doc.rect(40, y, 515, h).fill('#F8FAFC');
+        zebra = !zebra;
+        doc.fillColor('#334155').fontSize(9);
+        cells.forEach(([t, x]) => doc.text(t, x, y + 5, { lineBreak: false }));
+        y += h;
+      };
 
+      title('Expense Breakdown by Category');
+      header([['Category', 50], ['Transactions', 220], ['Percentage', 340], [`Amount (${cur})`, 450]]);
+      zebra = false;
+      if (!breakdown.breakdown.length) row([['No expenses in this period', 50]]);
+      breakdown.breakdown.forEach((i: any) =>
+        row([[i.categoryName, 50], [String(i.count), 220], [`${i.percentage}%`, 340], [money(i.amount), 450]]),
+      );
+
+      y += 18;
+      title('Account Performance Summary');
+      header([['Account', 50], ['Type', 180], ['Income', 265], ['Expenses', 355], ['Net Balance', 450]]);
+      zebra = false;
+      if (!accounts.length) row([['No accounts', 50]]);
+      accounts.forEach((a: any) =>
+        row([[a.name, 50], [a.type, 180], [money(a.income), 265], [money(a.expenses), 355], [money(a.netRemaining), 450]]),
+      );
+
+      y += 18;
+      title(`${selectedYear} Monthly Summary`);
+      header([['Month', 50], [`Income (${cur})`, 160], [`Expenses (${cur})`, 260], ['Net Remaining', 365], ['Budget Used', 465]]);
+      zebra = false;
+      monthly.forEach((m: any) =>
+        row(
+          [[m.month, 50], [Number(m.income).toLocaleString(), 160], [Number(m.expenses).toLocaleString(), 260], [Number(m.netRemaining).toLocaleString(), 365], [String(m.budgetUsed), 465]],
+          16,
+        ),
+      );
+
+      // Footer on every page
+      const range2 = doc.bufferedPageRange();
+      for (let i = 0; i < range2.count; i++) {
+        doc.switchToPage(range2.start + i);
+        doc.page.margins.bottom = 0;
+        doc.fillColor('#94A3B8').fontSize(8).text(
+          `Generated ${new Date().toLocaleDateString('en-GB')}  |  Expendary  |  Page ${i + 1} of ${range2.count}`,
+          40, 812, { width: 515, align: 'center', lineBreak: false },
+        );
+      }
       doc.end();
     });
   }

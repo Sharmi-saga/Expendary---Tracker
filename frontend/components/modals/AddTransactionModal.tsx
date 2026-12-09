@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useEffect, useState } from 'react';
 import { X, ArrowDownRight, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
@@ -23,6 +24,7 @@ export default function AddTransactionModal({
   defaultType = 'Expense',
   defaultAccountId,
 }: AddTransactionModalProps) {
+  const cur = useCurrency();
   const [type, setType] = useState<'Income' | 'Expense' | 'Transfer'>(defaultType);
   const [accountId, setAccountId] = useState('');
   const [transferToAccountId, setTransferToAccountId] = useState('');
@@ -251,12 +253,10 @@ export default function AddTransactionModal({
           {/* Amount */}
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">
-              Amount (LKR) *
+              Amount ({cur}) *
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
-                LKR
-              </span>
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">{cur}</span>
               <input
                 type="number"
                 step="any"

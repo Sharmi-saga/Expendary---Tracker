@@ -117,9 +117,9 @@ export default function Header({ title, subtitle, rightAction, showDatePicker = 
               <div className="text-sm font-bold text-slate-900 leading-tight">
                 {user?.name || 'A. S. Sharmitha'}
               </div>
-              <div className="text-xs text-slate-400 font-medium">
-                {user?.role || 'Founder / CEO'}
-              </div>
+              {user?.role ? (
+                <div className="text-xs text-slate-400 font-medium">{user.role}</div>
+              ) : null}
             </div>
             <ChevronDown
               className={`w-4 h-4 text-slate-400 transition-transform ${isMenuOpen ? 'rotate-180' : ''}`}

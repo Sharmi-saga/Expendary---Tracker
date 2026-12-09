@@ -1,6 +1,7 @@
 'use client';
 
 import BrandLogo from '../../components/ui/BrandLogo';
+import AuthBackground from '../../components/ui/AuthBackground';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,14 +36,15 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <BrandLogo className="h-14 w-auto mx-auto" />
-        <p className="text-sm font-semibold text-orange-600 mt-2">Track. Plan. Save.</p>
+    <div className="relative min-h-screen overflow-hidden bg-[#0A1830] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <AuthBackground />
+      <div className="relative sm:mx-auto sm:w-full sm:max-w-md text-center">
+        <BrandLogo variant="light" className="h-14 w-auto mx-auto" />
+        <p className="mt-2 text-sm font-semibold tracking-[0.18em] uppercase text-[#FF783D]">Track. Plan. Save.</p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-slate-200/50 sm:rounded-3xl border border-slate-100 sm:px-10">
+      <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
+        <div className="auth-glass relative py-8 px-6 rounded-[28px] border border-white/25 bg-white/[0.12] backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] sm:px-10">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-slate-900">Forgot Password</h2>
             <p className="text-xs text-slate-500 mt-1">

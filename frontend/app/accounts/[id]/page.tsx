@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../../lib/useCurrency';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -38,6 +39,7 @@ import { useAuth } from '../../../lib/auth-context';
 import { Account, Transaction, ExpenseBreakdownItem } from '../../../types';
 
 export default function AccountDetailsPage() {
+  const cur = useCurrency();
   const params = useParams();
   const router = useRouter();
   const accountId = params?.id as string;
@@ -358,7 +360,7 @@ export default function AccountDetailsPage() {
                     </div>
 
                     <p className="text-center text-xs font-bold text-slate-700 mb-4">
-                      {metrics.utilization}% of LKR {(metrics.budgetAmount || metrics.income).toLocaleString()} {metrics.budgetAmount > 0 ? 'Budget' : 'Income'} utilized
+                      {metrics.utilization}% of {cur} {(metrics.budgetAmount || metrics.income).toLocaleString()} {metrics.budgetAmount > 0 ? 'Budget' : 'Income'} utilized
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-[#F8FBFF] border border-[#DCE8F7] shadow-[0_6px_18px_-4px_rgba(47,111,181,0.22)] text-center mb-3">
@@ -367,7 +369,7 @@ export default function AccountDetailsPage() {
                           SPENT
                         </span>
                         <span className="text-xs sm:text-sm font-bold text-slate-900">
-                          LKR {metrics.spent.toLocaleString()}
+                          {cur} {metrics.spent.toLocaleString()}
                         </span>
                       </div>
                       <div>
@@ -375,7 +377,7 @@ export default function AccountDetailsPage() {
                           REMAINING
                         </span>
                         <span className="text-xs sm:text-sm font-bold text-slate-900">
-                          LKR {metrics.remaining.toLocaleString()}
+                          {cur} {metrics.remaining.toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -416,7 +418,7 @@ export default function AccountDetailsPage() {
                             <span className="font-semibold text-slate-700">{cat.categoryName}</span>
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-900">
-                                LKR {cat.amount.toLocaleString()}
+                                {cur} {cat.amount.toLocaleString()}
                               </span>
                               <span className="text-[11px] text-slate-400 font-medium">
                                 {cat.percentage}%
@@ -517,7 +519,7 @@ export default function AccountDetailsPage() {
                                     : 'text-rose-600'
                                 }`}
                               >
-                                {isIncome ? '+' : isTransfer ? '' : '-'}LKR{' '}
+                                {isIncome ? '+' : isTransfer ? '' : '-'}{cur}{' '}
                                 {tx.amount.toLocaleString()}
                               </span>
                             </div>

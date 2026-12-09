@@ -1,19 +1,22 @@
 'use client';
 
+import CurrencyOptions from '../../components/ui/CurrencyOptions';
 import BrandLogo from '../../components/ui/BrandLogo';
+import AuthBackground from '../../components/ui/AuthBackground';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { TrendingUp, Lock, Mail, User, Heart, ArrowRight } from 'lucide-react';
+import { TrendingUp, Lock, Mail, User, ArrowRight } from 'lucide-react';
 import api from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import PasswordChecklist from '../../components/ui/PasswordChecklist';
+import { isStrongPassword, PASSWORD_RULE_TEXT } from '../../lib/password';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('Founder / CEO');
   const [currency, setCurrency] = useState('LKR');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -29,8 +32,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (!isStrongPassword(password)) {
+      setError(PASSWORD_RULE_TEXT);
       return;
     }
 
@@ -41,7 +44,6 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
-        role: role.trim(),
         defaultCurrency: currency,
       });
 
@@ -54,22 +56,22 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+    <div className="relative min-h-screen overflow-hidden bg-[#0A1830] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <AuthBackground />
+      <div className="relative sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* <div className="mx-auto w-14 h-14 rounded-2xl bg-purple-600 flex items-center justify-center text-white shadow-lg shadow-purple-200 mb-4">
           <TrendingUp className="w-8 h-8 stroke-[2.5]" />
         </div> */}
-        <BrandLogo className="h-14 w-auto mx-auto" />
-        <p className="text-sm font-semibold text-orange-600 mt-2">Track. Plan. Save.</p>
+        <BrandLogo variant="light" className="h-14 w-auto mx-auto" />
+        <p className="mt-2 text-sm font-semibold tracking-[0.18em] uppercase text-[#FF783D]">Track. Plan. Save.</p>
 
-        <div className="flex items-center justify-center gap-1.5 mt-3 text-xs text-slate-500 font-medium">
-          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+        <div className="flex items-center justify-center gap-1.5 mt-3 text-xs text-white/60 font-medium">
           <span>&ldquo;Discipline today. A bigger tomorrow.&rdquo;</span>
         </div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-slate-200/50 sm:rounded-3xl border border-slate-100 sm:px-10">
+      <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
+        <div className="auth-glass relative py-8 px-6 rounded-[28px] border border-white/25 bg-white/[0.12] backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] sm:px-10">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-slate-900">Create Account</h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -118,20 +120,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Professional Role
-                </label>
-                <input
-                  type="text"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  placeholder="Founder / CEO"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-purple-500"
-                />
-              </div>
-              <div>
+            <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Default Currency
                 </label>
@@ -140,12 +129,8 @@ export default function RegisterPage() {
                   onChange={(e) => setCurrency(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-purple-500 bg-white"
                 >
-                  <option value="LKR">LKR (Rupee)</option>
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
+                  <CurrencyOptions />
                 </select>
-              </div>
             </div>
 
             <div>
@@ -159,10 +144,11 @@ export default function RegisterPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="Create a strong password"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-purple-500"
                 />
               </div>
+              <PasswordChecklist password={password} />
             </div>
 
             <div>

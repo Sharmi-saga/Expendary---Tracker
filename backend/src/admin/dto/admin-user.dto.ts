@@ -1,4 +1,5 @@
-import { IsBoolean, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import { PASSWORD_MESSAGE, PASSWORD_REGEX } from '../../common/validators/password';
 
 const ROLES = ['user', 'admin', 'superadmin'];
 
@@ -12,7 +13,7 @@ export class CreateAdminUserDto {
   email: string;
 
   @IsNotEmpty()
-  @MinLength(8)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   password: string;
 
   @IsOptional()
@@ -57,6 +58,6 @@ export class UpdateAdminUserDto {
 
 export class ResetPasswordAdminDto {
   @IsNotEmpty()
-  @MinLength(8)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   password: string;
 }

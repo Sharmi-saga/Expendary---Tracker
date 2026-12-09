@@ -1,4 +1,6 @@
 'use client';
+import CurrencyOptions from '../../components/ui/CurrencyOptions';
+
 
 import React, { useEffect, useState } from 'react';
 import { User, Mail, Shield, Calendar, DollarSign, Layout, Save, CheckCircle2, Plus, Tag, Trash2 } from 'lucide-react';
@@ -33,7 +35,7 @@ export default function SettingsPage() {
     if (user) {
       setName(user.name || '');
       setEmail(user.email || '');
-      setRole(user.role || 'Founder / CEO');
+      setRole(user.role || '');
       setMonthlyTarget(user.monthlyTarget || 0);
       setYearlyTarget(user.yearlyTarget || 0);
     }
@@ -193,7 +195,7 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Monthly Income Target (LKR)
+                      Monthly Income Target ({defaultCurrency})
                     </label>
                     <input
                       type="number"
@@ -206,7 +208,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Yearly Income Target (LKR)
+                      Yearly Income Target ({defaultCurrency})
                     </label>
                     <input
                       type="number"
@@ -252,10 +254,7 @@ export default function SettingsPage() {
                       onChange={(e) => setDefaultCurrency(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-purple-500 bg-white"
                     >
-                      <option value="LKR">LKR - Sri Lankan Rupee</option>
-                      <option value="USD">USD ($) - US Dollar</option>
-                      <option value="EUR">EUR (€) - Euro</option>
-                      <option value="GBP">GBP (£) - British Pound</option>
+                      <CurrencyOptions />
                     </select>
                   </div>
 

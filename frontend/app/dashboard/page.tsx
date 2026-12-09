@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -32,6 +33,7 @@ import { useAuth } from '../../lib/auth-context';
 import { Account, Transaction, ReportSummary, ExpenseBreakdownItem } from '../../types';
 
 export default function DashboardPage() {
+  const cur = useCurrency();
   const router = useRouter();
   const { selectedMonth, dateFilter } = useAuth();
 
@@ -285,7 +287,7 @@ export default function DashboardPage() {
                     size={150}
                     strokeWidth={14}
                     label="Achieved"
-                    sublabel={`Target: LKR ${(summary?.monthlyTarget || 0).toLocaleString()}`}
+                    sublabel={`Target: ${cur} ${(summary?.monthlyTarget || 0).toLocaleString()}`}
                     color="#FF783D"
                     trackColor="#FFE6D8"
                   />
@@ -297,7 +299,7 @@ export default function DashboardPage() {
                       Achieved
                     </span>
                     <span className="text-sm font-bold text-purple-700">
-                      LKR {(summary?.totalIncome || 0).toLocaleString()}
+                      {cur} {(summary?.totalIncome || 0).toLocaleString()}
                     </span>
                     <span className="text-[11px] font-semibold text-purple-500 block">
                       {summary?.targetAchieved || 0}%
@@ -308,7 +310,7 @@ export default function DashboardPage() {
                       Remaining
                     </span>
                     <span className="text-sm font-bold text-slate-700">
-                      LKR {(summary?.targetRemaining || 0).toLocaleString()}
+                      {cur} {(summary?.targetRemaining || 0).toLocaleString()}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-400 block">
                       {summary?.monthlyTarget ? Math.max(0, 100 - (summary.targetAchieved || 0)) : 0}%
@@ -319,12 +321,12 @@ export default function DashboardPage() {
                 {/* <div className="text-center text-xs text-slate-500 font-medium px-2">
                   <p>
                     {summary?.monthlyTarget
-                      ? <>You&apos;re <strong className="text-purple-700 font-bold">{summary.targetAchieved}%</strong> towards your monthly target of LKR {summary.monthlyTarget.toLocaleString()}.</>
+                      ? <>You&apos;re <strong className="text-purple-700 font-bold">{summary.targetAchieved}%</strong> towards your monthly target of {cur} {summary.monthlyTarget.toLocaleString()}.</>
                       : <>Set your monthly income target in Settings to track progress.</>}
                   </p>
                   <p className="mt-2">
                     {summary?.yearlyTarget
-                      ? `Yearly target: LKR ${summary.yearlyTarget.toLocaleString()} · ${summary.yearlyTargetAchieved}% achieved`
+                      ? `Yearly target: ${cur} ${summary.yearlyTarget.toLocaleString()} · ${summary.yearlyTargetAchieved}% achieved`
                       : 'Set a yearly income target in Settings to track annual progress.'}
                   </p>
                 </div> */}
@@ -365,7 +367,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-900">
-                            LKR {item.amount.toLocaleString()}
+                            {cur} {item.amount.toLocaleString()}
                           </span>
                           <span className="text-slate-400 font-medium text-[11px] w-8 text-right">
                             {item.percentage}%
@@ -475,7 +477,7 @@ export default function DashboardPage() {
                                 : 'text-rose-600'
                             }`}
                           >
-                            {isIncome ? '+' : isTransfer ? '' : '-'}LKR{' '}
+                            {isIncome ? '+' : isTransfer ? '' : '-'}{cur}{' '}
                             {tx.amount.toLocaleString()}
                           </div>
                           <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">

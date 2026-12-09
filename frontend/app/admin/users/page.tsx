@@ -1,8 +1,11 @@
 'use client';
+import CurrencyOptions from '../../../components/ui/CurrencyOptions';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Search, Plus, Pencil, KeyRound, Trash2, Ban, CheckCircle2, Eye, Users, UserCheck, UserX, ShieldCheck } from 'lucide-react';
+import PasswordChecklist from '../../../components/ui/PasswordChecklist';
+import { isStrongPassword, PASSWORD_RULE_TEXT } from '../../../lib/password';
 import api from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import {
@@ -259,6 +262,10 @@ function UserForm({ user, onClose, onDone }: { user: AdminUser | null; onClose: 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
+    if (!user && !isStrongPassword(f.password)) {
+      setErr(PASSWORD_RULE_TEXT);
+      return;
+    }
     setBusy(true);
     try {
       if (user) {
@@ -283,13 +290,14 @@ function UserForm({ user, onClose, onDone }: { user: AdminUser | null; onClose: 
         <Field label="Full name"><input required className={inputCls} value={f.name} onChange={(e) => set('name', e.target.value)} /></Field>
         <Field label="Email"><input required type="email" className={inputCls} value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         {!user && (
-          <Field label="Password (min 8 characters)">
-            <input required minLength={8} className={inputCls} value={f.password} onChange={(e) => set('password', e.target.value)} />
+          <Field label="Password">
+            <input required className={inputCls} value={f.password} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" />
+            <PasswordChecklist password={f.password} />
           </Field>
         )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Job title"><input className={inputCls} value={f.role} onChange={(e) => set('role', e.target.value)} placeholder="Founder / CEO" /></Field>
-          <Field label="Currency"><input className={inputCls} value={f.defaultCurrency} onChange={(e) => set('defaultCurrency', e.target.value.toUpperCase())} /></Field>
+          <Field label="Currency"><select className={inputCls} value={f.defaultCurrency} onChange={(e) => set('defaultCurrency', e.target.value)}><CurrencyOptions /></select></Field>
         </div>
         <Field label="Access level">
           <select className={inputCls} value={f.systemRole} onChange={(e) => set('systemRole', e.target.value)}>
@@ -314,6 +322,10 @@ function PasswordForm({ user, onClose, onDone }: { user: AdminUser; onClose: () 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
+    if (!isStrongPassword(password)) {
+      setErr(PASSWORD_RULE_TEXT);
+      return;
+    }
     setBusy(true);
     try {
       const res = await api.post(`/admin/users/${user._id}/reset-password`, { password });
@@ -330,8 +342,9 @@ function PasswordForm({ user, onClose, onDone }: { user: AdminUser; onClose: () 
       <form onSubmit={submit} className="space-y-3">
         <p className="text-xs text-slate-500">Set a new password for <b>{user.email}</b>. Tell them to change it after logging in.</p>
         <ErrorBox text={err} />
-        <Field label="New password (min 8 characters)">
-          <input required minLength={8} className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field label="New password">
+          <input required className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          <PasswordChecklist password={password} />
         </Field>
         <button disabled={busy} className="w-full py-2.5 rounded-xl bg-[#FF783D] hover:bg-[#E8601F] text-white text-sm font-bold disabled:opacity-50">
           {busy ? 'Saving...' : 'Reset password'}

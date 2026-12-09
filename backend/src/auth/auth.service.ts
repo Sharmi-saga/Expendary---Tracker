@@ -30,7 +30,7 @@ export class AuthService {
       name: registerDto.name,
       email: registerDto.email.toLowerCase(),
       passwordHash,
-      role: registerDto.role || 'Founder / CEO',
+      role: registerDto.role || '',
       defaultCurrency: registerDto.defaultCurrency || 'LKR',
       dateFormat: 'DD MMM YYYY',
       dashboardStartPage: 'Dashboard',

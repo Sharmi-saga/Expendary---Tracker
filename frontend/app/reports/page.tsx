@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -43,6 +44,7 @@ import {
 } from '../../types';
 
 export default function ReportsPage() {
+  const cur = useCurrency();
   const { selectedMonth, dateFilter } = useAuth();
 
   const [selectedAccount, setSelectedAccount] = useState('all');
@@ -124,7 +126,7 @@ export default function ReportsPage() {
       const accParam = selectedAccount !== 'all' ? `&accountId=${selectedAccount}` : '';
       const rangeParam = startDate && endDate ? `&startDate=${startDate}&endDate=${endDate}` : '';
       const res = await api.get(
-        `/exports/report/pdf?month=${encodeURIComponent(reportPeriod)}${rangeParam}${accParam}`,
+        `/exports/report/pdf?month=${encodeURIComponent(reportPeriod)}${rangeParam}${accParam}&label=${encodeURIComponent(dateLabel)}&currency=${cur}`,
         { responseType: 'blob' },
       );
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
@@ -186,30 +188,11 @@ export default function ReportsPage() {
           <Header
             title="Reports"
             subtitle="Review your income, expenses and overall financial performance."
-            rightAction={
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleExportPdf}
-                  disabled={exportingPdf}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold shadow-sm transition disabled:opacity-50"
-                >
-                  <FileText className="w-4 h-4 text-blue-600" />
-                  <span>{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
-                </button>
-                <button
-                  onClick={handleExportExcel}
-                  disabled={exportingExcel}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-200 transition disabled:opacity-50"
-                >
-                  <FileSpreadsheet className="w-4 h-4" />
-                  <span>{exportingExcel ? 'Exporting...' : 'Export Excel'}</span>
-                </button>
-              </div>
-            }
           />
 
-          {/* Account Filter Dropdown */}
-          <div className="flex items-center gap-3 mb-6 p-3 rounded-2xl bg-[#F8FBFF] border border-[#DCE8F7] shadow-[0_6px_18px_-4px_rgba(47,111,181,0.22)] max-w-sm">
+          {/* Account filter + export actions */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#F8FBFF] border border-[#DCE8F7] shadow-[0_6px_18px_-4px_rgba(47,111,181,0.22)] max-w-sm">
             <Filter className="w-4 h-4 text-blue-600 ml-1" />
             <span className="text-xs font-bold text-slate-500">Filter Account:</span>
             <select
@@ -224,6 +207,26 @@ export default function ReportsPage() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleExportPdf}
+              disabled={exportingPdf}
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF783D] to-[#FF9660] hover:brightness-95 text-white text-sm font-bold shadow-md shadow-orange-200 transition disabled:opacity-50"
+            >
+              <FileText className="w-4 h-4" />
+              <span>{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
+            </button>
+            <button
+              onClick={handleExportExcel}
+              disabled={exportingExcel}
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DCE8F7] bg-[#F8FBFF] hover:bg-white text-[#102440] text-sm font-bold shadow-sm transition disabled:opacity-50"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>{exportingExcel ? 'Exporting...' : 'Export Excel'}</span>
+            </button>
+          </div>
           </div>
 
           {loading ? (
@@ -305,7 +308,7 @@ export default function ReportsPage() {
                             tickFormatter={(val) => `${val / 1000}k`}
                           />
                           <Tooltip
-                            formatter={(value: any) => [`LKR ${Number(value).toLocaleString()}`]}
+                            formatter={(value: any) => [`${cur} ${Number(value).toLocaleString()}`]}
                             contentStyle={{
                               backgroundColor: '#FFFFFF',
                               borderRadius: '1rem',
@@ -373,7 +376,7 @@ export default function ReportsPage() {
                           ))}
                         </Pie>
                         <Tooltip
-                          formatter={(value: any) => [`LKR ${Number(value).toLocaleString()}`]}
+                          formatter={(value: any) => [`${cur} ${Number(value).toLocaleString()}`]}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -384,7 +387,7 @@ export default function ReportsPage() {
                         Total
                       </span>
                       <span className="text-base font-extrabold text-slate-900">
-                        LKR {totalExpense.toLocaleString()}
+                        {cur} {totalExpense.toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -408,7 +411,7 @@ export default function ReportsPage() {
                         <div className="flex items-center gap-2 font-mono">
                           <span className="text-slate-400">{item.percentage}%</span>
                           <span className="font-bold text-slate-900">
-                            LKR {item.amount.toLocaleString()}
+                            {cur} {item.amount.toLocaleString()}
                           </span>
                         </div>
                       </div>
@@ -450,13 +453,13 @@ export default function ReportsPage() {
                             </div>
                           </td>
                           <td className="py-3 px-5 text-right font-bold text-emerald-600">
-                            LKR {acc.income.toLocaleString()}
+                            {cur} {acc.income.toLocaleString()}
                           </td>
                           <td className="py-3 px-5 text-right font-bold text-rose-600">
-                            LKR {acc.expenses.toLocaleString()}
+                            {cur} {acc.expenses.toLocaleString()}
                           </td>
                           <td className="py-3 px-5 text-right font-extrabold text-slate-900">
-                            LKR {acc.netRemaining.toLocaleString()}
+                            {cur} {acc.netRemaining.toLocaleString()}
                           </td>
                           <td className="py-3 px-5 text-center">
                             <StatusBadge status={acc.status} />

@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
@@ -28,6 +29,7 @@ import { useAuth } from '../../lib/auth-context';
 import { Transaction, Account, Category, TransactionListResponse } from '../../types';
 
 export default function TransactionsPage() {
+  const cur = useCurrency();
   const { selectedMonth, dateFilter } = useAuth();
 
   // Filter States
@@ -427,7 +429,7 @@ export default function TransactionsPage() {
                                     : 'text-rose-600'
                                 }`}
                               >
-                                {isIncome ? '+' : isTransfer ? '' : '-'}LKR{' '}
+                                {isIncome ? '+' : isTransfer ? '' : '-'}{cur}{' '}
                                 {tx.amount.toLocaleString()}
                               </span>
                             </td>
@@ -474,8 +476,8 @@ export default function TransactionsPage() {
                       : '';
 
                     return (
-                      <div key={tx._id} className="p-3 rounded-2xl bg-[#F8FBFF] border border-[#DCE8F7] shadow-[0_6px_18px_-4px_rgba(47,111,181,0.22)] flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
+                      <div key={tx._id} className="p-3 rounded-2xl bg-[#F8FBFF] border border-[#DCE8F7] shadow-[0_6px_18px_-4px_rgba(47,111,181,0.22)] flex flex-col gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <div
                             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                               isIncome
@@ -497,7 +499,7 @@ export default function TransactionsPage() {
                             <span className="font-bold text-slate-900 text-xs block leading-tight">
                               {tx.description}
                             </span>
-                            <span className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1">
+                            <span className="text-[10px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5">
                               <span>{formattedDate}</span>
                               <span>•</span>
                               <span>{accountName}</span>
@@ -507,10 +509,10 @@ export default function TransactionsPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <div className="text-right">
+                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#DCE8F7]">
+                          <div className="text-left">
                             <span
-                              className={`font-bold text-xs block ${
+                              className={`font-bold text-sm block ${
                                 isIncome
                                   ? 'text-emerald-600'
                                   : isTransfer
@@ -518,11 +520,11 @@ export default function TransactionsPage() {
                                   : 'text-rose-600'
                               }`}
                             >
-                              {isIncome ? '+' : isTransfer ? '' : '-'}LKR{' '}
+                              {isIncome ? '+' : isTransfer ? '' : '-'}{cur}{' '}
                               {tx.amount.toLocaleString()}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 ml-2">
+                          <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => handleEditClick(tx)}
                               className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-600 hover:text-blue-600 bg-[#FFFAF7] border border-slate-200 rounded-lg transition"
@@ -545,14 +547,14 @@ export default function TransactionsPage() {
                 </div>
 
                 {/* Pagination Footer */}
-                <div className="py-4 px-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <div className="py-4 px-2 sm:px-6 border-t border-[#DCE8F7] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
                   <div>
                     Showing <span className="font-bold text-slate-800">{startRecord}</span> to{' '}
                     <span className="font-bold text-slate-800">{endRecord}</span> of{' '}
                     <span className="font-bold text-slate-800">{txResponse.total}</span> records
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap justify-center items-center gap-1.5">
                     <button
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page <= 1}
@@ -561,7 +563,13 @@ export default function TransactionsPage() {
                       <ChevronLeft className="w-4 h-4" />
                     </button>
 
-                    {Array.from({ length: txResponse.totalPages }, (_, i) => i + 1).map((p) => (
+                    {Array.from({ length: txResponse.totalPages }, (_, i) => i + 1)
+                      .filter((n) => n === 1 || n === txResponse.totalPages || Math.abs(n - page) <= 1)
+                      .flatMap((n, i, arr) => (i > 0 && n - arr[i - 1] > 1 ? [-n, n] : [n]))
+                      .map((p) =>
+                      p < 0 ? (
+                        <span key={`gap${p}`} className="px-1 text-slate-400">…</span>
+                      ) : (
                       <button
                         key={p}
                         onClick={() => setPage(p)}
@@ -573,7 +581,7 @@ export default function TransactionsPage() {
                       >
                         {p}
                       </button>
-                    ))}
+                      ))}
 
                     <button
                       onClick={() => setPage((p) => Math.min(txResponse.totalPages, p + 1))}

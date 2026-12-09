@@ -16,10 +16,12 @@ export class ExportsController {
     @Query('accountId') accountId: string,
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
+    @Query('label') label: string,
+    @Query('currency') currency: string,
     @Res() res: Response,
   ) {
     const period = month || (startDate && endDate ? `${startDate}|${endDate}` : 'September 2026');
-    const buffer = await this.exportsService.generatePdf(userId, { month: period, accountId, startDate, endDate });
+    const buffer = await this.exportsService.generatePdf(userId, { month: period, accountId, startDate, endDate, label, currency });
     const filename = `Finance-Tracker-Report-${period.replace(/\s+/g, '-').replace(/\|/g, '_')}.pdf`;
 
     res.set({

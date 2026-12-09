@@ -1,3 +1,4 @@
+import { PASSWORD_MESSAGE, PASSWORD_REGEX } from './common/validators/password';
 import * as dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
 import * as mongoose from 'mongoose';
@@ -15,7 +16,7 @@ async function run() {
 
   if (!uri) throw new Error('MONGODB_URI is not set in backend/.env');
   if (!email) throw new Error('SUPERADMIN_EMAIL is not set in backend/.env');
-  if (password.length < 8) throw new Error('SUPERADMIN_PASSWORD must be at least 8 characters');
+  if (!PASSWORD_REGEX.test(password)) throw new Error('SUPERADMIN_PASSWORD: ' + PASSWORD_MESSAGE);
 
   console.log('Connecting to MongoDB (waits up to 20 seconds)...');
   try {

@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, Matches } from 'class-validator';
+import { PASSWORD_MESSAGE, PASSWORD_REGEX } from '../../common/validators/password';
 
 export class ResetPasswordDto {
   @IsNotEmpty()
@@ -6,6 +7,6 @@ export class ResetPasswordDto {
   token: string;
 
   @IsNotEmpty()
-  @MinLength(6)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   password: string;
 }

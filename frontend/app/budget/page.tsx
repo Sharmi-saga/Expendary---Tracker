@@ -1,4 +1,5 @@
 'use client';
+import { useCurrency } from '../../lib/useCurrency';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -27,6 +28,7 @@ import { useAuth } from '../../lib/auth-context';
 import { Budget, BudgetReview } from '../../types';
 
 export default function BudgetPage() {
+  const cur = useCurrency();
   const { selectedMonth, dateFilter } = useAuth();
 
   const [review, setReview] = useState<BudgetReview | null>(null);
@@ -153,7 +155,7 @@ export default function BudgetPage() {
                           Total Budget
                         </span>
                         <span className="text-xl font-extrabold text-black mt-1 block">
-                          LKR {(review?.totalBudget || 0).toLocaleString()}
+                          {cur} {(review?.totalBudget || 0).toLocaleString()}
                         </span>
                       </div>
 
@@ -162,7 +164,7 @@ export default function BudgetPage() {
                           Total Spent
                         </span>
                         <span className="text-xl font-extrabold text-black mt-1 block">
-                          LKR {(review?.totalSpent || 0).toLocaleString()}
+                          {cur} {(review?.totalSpent || 0).toLocaleString()}
                         </span>
                       </div>
 
@@ -171,7 +173,7 @@ export default function BudgetPage() {
                           Remaining Budget
                         </span>
                         <span className="text-xl font-extrabold text-black mt-1 block">
-                          LKR {(review?.remainingBudget || 0).toLocaleString()}
+                          {cur} {(review?.remainingBudget || 0).toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -264,19 +266,19 @@ export default function BudgetPage() {
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Budget:</span>
                                 <span className="font-bold text-slate-800">
-                                  LKR {b.amount.toLocaleString()}
+                                  {cur} {b.amount.toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Spent:</span>
                                 <span className="font-bold text-rose-600">
-                                  LKR {(b.spent || 0).toLocaleString()}
+                                  {cur} {(b.spent || 0).toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Remaining:</span>
                                 <span className="font-bold text-emerald-600">
-                                  LKR {(b.remaining || 0).toLocaleString()}
+                                  {cur} {(b.remaining || 0).toLocaleString()}
                                 </span>
                               </div>
                             </div>
@@ -361,19 +363,19 @@ export default function BudgetPage() {
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Budget:</span>
                                 <span className="font-bold text-slate-800">
-                                  LKR {b.amount.toLocaleString()}
+                                  {cur} {b.amount.toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Spent:</span>
                                 <span className="font-bold text-rose-600">
-                                  LKR {(b.spent || 0).toLocaleString()}
+                                  {cur} {(b.spent || 0).toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-400">Remaining:</span>
                                 <span className="font-bold text-emerald-600">
-                                  LKR {(b.remaining || 0).toLocaleString()}
+                                  {cur} {(b.remaining || 0).toLocaleString()}
                                 </span>
                               </div>
                             </div>

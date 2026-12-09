@@ -1,11 +1,14 @@
 'use client';
 
 import BrandLogo from '../../components/ui/BrandLogo';
+import AuthBackground from '../../components/ui/AuthBackground';
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TrendingUp, Lock, KeyRound, ArrowRight, CheckCircle2 } from 'lucide-react';
 import api from '../../lib/api';
+import PasswordChecklist from '../../components/ui/PasswordChecklist';
+import { isStrongPassword, PASSWORD_RULE_TEXT } from '../../lib/password';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -34,8 +37,8 @@ function ResetPasswordForm() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (!isStrongPassword(password)) {
+      setError(PASSWORD_RULE_TEXT);
       return;
     }
 
@@ -58,7 +61,7 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="bg-white py-8 px-6 shadow-xl shadow-slate-200/50 sm:rounded-3xl border border-slate-100 sm:px-10">
+    <div className="auth-glass relative py-8 px-6 rounded-[28px] border border-white/25 bg-white/[0.12] backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] sm:px-10">
       <div className="mb-6">
         <h2 className="text-xl font-bold text-slate-900">Reset Password</h2>
         <p className="text-xs text-slate-500 mt-1">
@@ -117,10 +120,11 @@ function ResetPasswordForm() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
+                placeholder="Create a strong password"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-purple-500"
               />
             </div>
+            <PasswordChecklist password={password} />
           </div>
 
           <div>
@@ -165,13 +169,14 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <BrandLogo className="h-14 w-auto mx-auto" />
-        <p className="text-sm font-semibold text-orange-600 mt-2">Track. Plan. Save.</p>
+    <div className="relative min-h-screen overflow-hidden bg-[#0A1830] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <AuthBackground />
+      <div className="relative sm:mx-auto sm:w-full sm:max-w-md text-center">
+        <BrandLogo variant="light" className="h-14 w-auto mx-auto" />
+        <p className="mt-2 text-sm font-semibold tracking-[0.18em] uppercase text-[#FF783D]">Track. Plan. Save.</p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
+      <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <Suspense fallback={<div className="bg-white p-8 rounded-3xl text-center text-xs text-slate-400">Loading form...</div>}>
           <ResetPasswordForm />
         </Suspense>

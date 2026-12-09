@@ -19,3 +19,52 @@ body {
 ::-webkit-scrollbar-track { background: #EEF3FA; }
 ::-webkit-scrollbar-thumb { background: #B9CCE8; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #8AA7D2; }
+
+
+/* Glass login */
+@keyframes orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(30px, -24px, 0) scale(1.08); }
+}
+.login-orb { animation: orb-float 14s ease-in-out infinite; }
+.login-orb-slow { animation-duration: 20s; animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .login-orb { animation: none; } }
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.08) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+@keyframes card-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(var(--r, 0deg)); }
+}
+.float-a { --r: -3deg; animation: card-float 7s ease-in-out infinite; }
+.float-b { --r: 3deg; animation: card-float 9s ease-in-out infinite 1s; }
+.float-c { --r: -2deg; animation: card-float 8s ease-in-out infinite 0.5s; }
+.float-d { --r: 4deg; animation: card-float 6s ease-in-out infinite 1.5s; }
+@media (prefers-reduced-motion: reduce) { .float-a, .float-b, .float-c, .float-d { animation: none; transform: rotate(var(--r, 0deg)); } }
+
+/* Dark-glass theme for auth cards (forgot / register / reset password) */
+.auth-glass { color: #fff; }
+.auth-glass .text-slate-900, .auth-glass .text-slate-800 { color: #fff; }
+.auth-glass .text-slate-700 { color: rgba(255,255,255,0.85); }
+.auth-glass .text-slate-600, .auth-glass .text-slate-500 { color: rgba(255,255,255,0.68); }
+.auth-glass .text-slate-400 { color: rgba(255,255,255,0.55); }
+.auth-glass .text-orange-600, .auth-glass .text-purple-600, .auth-glass .text-blue-600 { color: #FFB38F; }
+.auth-glass a:hover { color: #fff; }
+.auth-glass input:not([type='checkbox']), .auth-glass select {
+  background: rgba(255,255,255,0.10);
+  border-color: rgba(255,255,255,0.22);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+.auth-glass input::placeholder { color: rgba(255,255,255,0.45); }
+.auth-glass select option { color: #102440; }
+.auth-glass input:focus, .auth-glass select:focus { border-color: #FF9660; background: rgba(255,255,255,0.15); box-shadow: 0 0 0 2px rgba(255,120,61,0.30); }
+.auth-glass input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 1000px rgba(255,255,255,0.08) inset; transition: background-color 9999s ease-in-out 0s; }
+.auth-glass .bg-slate-200 { background: rgba(255,255,255,0.20); }
+.auth-glass .text-emerald-600 { color: #6EE7B7; }
+.auth-glass .border-slate-100, .auth-glass .border-slate-200 { border-color: rgba(255,255,255,0.18); }

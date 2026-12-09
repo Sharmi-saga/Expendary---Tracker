@@ -375,7 +375,7 @@ export class AdminService {
       name: dto.name,
       email,
       passwordHash,
-      role: dto.role || 'Founder / CEO',
+      role: dto.role || '',
       defaultCurrency: dto.defaultCurrency || 'LKR',
       systemRole: dto.systemRole || 'user',
       isActive: true,
