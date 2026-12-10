@@ -93,7 +93,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden lg:block w-64 shrink-0 bg-[#102440] min-h-screen sticky top-0 h-screen">{sidebar}</aside>
 
       {/* mobile bar */}
-      <div className="lg:hidden sticky top-0 z-30 bg-[#102440] px-4 py-3 flex items-center justify-between">
+      <div style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }} className="lg:hidden sticky top-0 z-30 bg-[#102440] px-4 py-3 flex items-center justify-between">
         <BrandLogo variant="light" className="h-7 w-auto" />
         <button onClick={() => setOpen(true)} className="text-white p-1" aria-label="Open menu">
           <Menu className="w-6 h-6" />

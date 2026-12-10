@@ -79,7 +79,7 @@ export default function MobileNav() {
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#102440] text-white border-b border-slate-800 px-4 py-3 grid grid-cols-[2.5rem_1fr_2.5rem] items-center shadow-md">
+      <header style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }} className="lg:hidden sticky top-0 z-30 bg-[#102440] text-white border-b border-slate-800 px-4 py-3 grid grid-cols-[2.5rem_1fr_2.5rem] items-center shadow-md">
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
