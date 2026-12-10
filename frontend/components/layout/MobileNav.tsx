@@ -211,7 +211,7 @@ export default function MobileNav() {
       )}
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200/90 px-3 py-1.5 flex items-center justify-between shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      <nav style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }} className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200/90 px-3 py-1.5 flex items-center justify-between shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
         {bottomNavItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
